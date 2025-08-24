@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Diet Plans</title>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, orderBy, query } 
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const dietForm = document.getElementById("dietForm");
+      const dietList = document.getElementById("dietList");
+
+      // Load diet plans
+      async function loadDiets() {
+        const q = query(collection(db, "diets"), orderBy("memberId"));
+        const snapshot = await getDocs(q);
+        dietList.innerHTML = "";
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          dietList.innerHTML += `<li><strong>${data.memberId}:</strong> ${data.plan}</li>`;
+        });
+      }
+
+      await loadDiets();
+
+      // Handle form submit
+      dietForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const memberId = document.getElementById("memberId").value.trim();
+        const plan = document.getElementById("plan").value.trim();
+
+        if (!memberId || !plan) {
+          alert("Please enter both Member ID and Diet Plan");
+          return;
+        }
+
+        // Add diet plan to Firestore
+        await addDoc(collection(db, "diets"), {
+          memberId: memberId,
+          plan: plan
+        });
+
+        alert("Diet plan assigned successfully!");
+        dietForm.reset();
+        loadDiets(); // Reload diet list
+      });
+    });
+  </script>
+</head>
+<body>
+  <h2>Assign Diet Plan</h2>
+  <form id="dietForm">
+    <input type="text" id="memberId" placeholder="Member ID" required>
+    <textarea id="plan" placeholder="Diet Plan" required></textarea>
+    <button type="submit">Assign</button>
+  </form>
+
+  <h3>Diet Plans</h3>
+  <ul id="dietList"></ul>
+</body>
+</html>

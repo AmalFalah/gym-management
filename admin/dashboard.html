@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+</head>
+<body>
+  <h1>Welcome to Admin Dashboard</h1>
+
+  <!-- Navigation Links -->
+  <nav>
+    <a href="members.html">Members</a> |
+    <a href="bills.html">Bills</a> |
+    <a href="fee.html">Fee</a> |
+    <a href="notifications.html">Notifications</a> |
+    <a href="reports.html">Reports</a> |
+    <a href="store.html">Store</a> |
+    <a href="diets.html">Diets</a>
+  </nav>
+
+  <!-- Logout Button -->
+  <button id="logout">Logout</button>
+
+  <script type="module">
+    // Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    // Your Firebase config (replace with yours)
+    const firebaseConfig = {
+  apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+  authDomain: "gym-management-system-f3414.firebaseapp.com",
+  projectId: "gym-management-system-f3414",
+  storageBucket: "gym-management-system-f3414.firebasestorage.app",
+  messagingSenderId: "231218270616",
+  appId: "1:231218270616:web:faa72558bc3e0e79ed9bed",
+  measurementId: "G-S4VR896GFN"
+};
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Protect Dashboard: Redirect if not logged in
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "login.html"; // Redirect to login if not logged in
+      }
+    });
+
+    // Logout functionality
+    const logoutBtn = document.getElementById("logout");
+    logoutBtn.addEventListener("click", () => {
+      signOut(auth)
+        .then(() => {
+          alert("Logged out successfully!");
+          window.location.href = "login.html"; // Redirect to login after logout
+        })
+        .catch((error) => {
+          console.error("Error logging out:", error);
+        });
+    });
+  </script>
+</body>
+</html>

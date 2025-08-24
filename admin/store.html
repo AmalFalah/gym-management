@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Supplement Store</title>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, orderBy, query } 
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const storeForm = document.getElementById("storeForm");
+      const storeList = document.getElementById("storeList");
+
+      // Load products from Firestore
+      async function loadProducts() {
+        const q = query(collection(db, "store"), orderBy("product"));
+        const snapshot = await getDocs(q);
+        storeList.innerHTML = "";
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          storeList.innerHTML += `<li>${data.product} - ₹${data.price}</li>`;
+        });
+      }
+
+      await loadProducts();
+
+      // Handle form submit
+      storeForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const productName = document.getElementById("product").value.trim();
+        const price = parseFloat(document.getElementById("price").value);
+
+        if (!productName || !price) {
+          alert("Please enter both product name and price");
+          return;
+        }
+
+        // Add product to Firestore
+        await addDoc(collection(db, "store"), {
+          product: productName,
+          price: price
+        });
+
+        alert("Product added successfully!");
+        storeForm.reset();
+        loadProducts(); // Reload list
+      });
+    });
+  </script>
+</head>
+<body>
+  <h2>Manage Store</h2>
+  <form id="storeForm">
+    <input type="text" id="product" placeholder="Product Name" required>
+    <input type="number" id="price" placeholder="Price" required>
+    <button type="submit">Add Product</button>
+  </form>
+
+  <h3>Product List</h3>
+  <ul id="storeList"></ul>
+</body>
+</html>

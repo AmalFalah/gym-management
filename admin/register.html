@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Register</title>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <h2>Admin Register</h2>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="register()">Register</button>
+    <p>Already have an account? <a href="adminLogin.html">Login</a></p>
+
+    <script>
+        // Firebase config
+       const firebaseConfig = {
+  apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+  authDomain: "gym-management-system-f3414.firebaseapp.com",
+  projectId: "gym-management-system-f3414",
+  storageBucket: "gym-management-system-f3414.firebasestorage.app",
+  messagingSenderId: "231218270616",
+  appId: "1:231218270616:web:faa72558bc3e0e79ed9bed",
+  measurementId: "G-S4VR896GFN"
+};
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        function register() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .then(() => {
+                    alert("Admin Registered Successfully!");
+                    window.location.href = "addBus.html"; // Redirect
+                })
+                .catch(error => {
+                    alert(error.message);
+                });
+        }
+    </script>
+</body>
+</html>

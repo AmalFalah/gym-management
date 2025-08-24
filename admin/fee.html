@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Assign Fee Packages</title>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, orderBy, query } 
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const feeForm = document.getElementById("feeForm");
+      const feeTable = document.getElementById("feeTable");
+
+      // Load existing fee packages
+      async function loadFees() {
+        const q = query(collection(db, "fees"), orderBy("memberId"));
+        const snapshot = await getDocs(q);
+        feeTable.innerHTML = "";
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          feeTable.innerHTML += `
+            <tr>
+              <td>${data.memberId}</td>
+              <td>${data.package}</td>
+              <td>₹${data.amount}</td>
+            </tr>`;
+        });
+      }
+
+      await loadFees();
+
+      // Handle form submit
+      feeForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const memberId = document.getElementById("memberId").value.trim();
+        const packageType = document.getElementById("package").value;
+        const amount = parseFloat(document.getElementById("amount").value);
+
+        if (!memberId || !amount) {
+          alert("Please fill all fields.");
+          return;
+        }
+
+        // Add fee package to Firestore
+        await addDoc(collection(db, "fees"), {
+          memberId: memberId,
+          package: packageType,
+          amount: amount
+        });
+
+        alert("Fee package assigned successfully!");
+        feeForm.reset();
+        loadFees(); // reload table
+      });
+    });
+  </script>
+</head>
+<body>
+  <h2>Assign Fee Package</h2>
+  <form id="feeForm">
+    <input type="text" id="memberId" placeholder="Member ID" required>
+    <select id="package">
+      <option value="Monthly">Monthly</option>
+      <option value="Annual">Annual</option>
+    </select>
+    <input type="number" id="amount" placeholder="Amount" required>
+    <button type="submit">Assign</button>
+  </form>
+
+  <h3>Assigned Packages</h3>
+  <table border="1">
+    <thead><tr><th>Member ID</th><th>Package</th><th>Amount</th></tr></thead>
+    <tbody id="feeTable"></tbody>
+  </table>
+</body>
+</html>

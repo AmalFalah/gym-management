@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Dashboard</title>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const userId = sessionStorage.getItem("userId");
+      if (!userId) {
+        window.location.href = "userLogin.html";
+        return;
+      }
+
+      const userDetailsDiv = document.getElementById("userDetails");
+      const searchForm = document.getElementById("searchForm");
+      const searchResults = document.getElementById("searchResults");
+
+      // Load user details
+      const userDoc = await getDoc(doc(db, "users", userId));
+      if (userDoc.exists()) {
+        const data = userDoc.data();
+        userDetailsDiv.innerHTML = `
+          <p><strong>User ID:</strong> ${userId}</p>
+          <p><strong>Name:</strong> ${data.name}</p>
+          <p><strong>Email:</strong> ${data.email}</p>
+        `;
+      }
+
+      // Search records
+      searchForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const searchTerm = document.getElementById("searchTerm").value.trim();
+        if (!searchTerm) return;
+
+        const q = query(collection(db, "users"), where("name", "==", searchTerm));
+        const snapshot = await getDocs(q);
+        searchResults.innerHTML = "";
+        snapshot.forEach(doc => {
+          const d = doc.data();
+          searchResults.innerHTML += `
+            <li>User ID: ${doc.id}, Name: ${d.name}, Email: ${d.email}</li>
+          `;
+        });
+      });
+
+      // Logout
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.removeItem("userId");
+        window.location.href = "userLogin.html";
+      });
+    });
+  </script>
+</head>
+<body>
+  <h1>Welcome User</h1>
+  <div id="userDetails"></div>
+
+  <h3>Search Users</h3>
+  <form id="searchForm">
+    <input type="text" id="searchTerm" placeholder="Search by Name" required>
+    <button type="submit">Search</button>
+  </form>
+  <ul id="searchResults"></ul>
+
+  <button id="logoutBtn" style="margin-top:20px;">Logout</button>
+</body>
+</html>

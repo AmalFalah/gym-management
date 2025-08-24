@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Member Dashboard</title>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, orderBy, onSnapshot } 
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const receiptList = document.getElementById("receiptList");
+      const notificationList = document.getElementById("notificationList");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      // Get logged-in memberId from sessionStorage
+      const memberId = sessionStorage.getItem("memberId");
+      if (!memberId) {
+        window.location.href = "memberLogin.html";
+        return;
+      }
+
+      // Load Bill Receipts
+      async function loadReceipts() {
+        const q = query(collection(db, "receipts"), where("memberId", "==", memberId), orderBy("timestamp", "desc"));
+        const snapshot = await getDocs(q);
+        receiptList.innerHTML = "";
+        snapshot.forEach(doc => {
+          const r = doc.data();
+          const date = r.date ? r.date.toDate().toLocaleString() : "";
+          const amount = r.amount || 0;
+          receiptList.innerHTML += `<tr><td>${memberId}</td><td>₹${amount}</td><td>${date}</td></tr>`;
+        });
+      }
+
+      // Load Notifications
+      function loadNotifications() {
+        const q = query(collection(db, "notifications"), where("memberId", "==", memberId), orderBy("timestamp", "desc"));
+        onSnapshot(q, snapshot => {
+          notificationList.innerHTML = "";
+          snapshot.forEach(doc => {
+            const n = doc.data();
+            const ts = n.timestamp?.toDate()?.toLocaleString() || "";
+            notificationList.innerHTML += `<li><strong>${n.title}</strong>: ${n.message} <br><small>${ts}</small></li>`;
+          });
+        });
+      }
+
+      await loadReceipts();
+      loadNotifications();
+
+      // Logout
+      logoutBtn.addEventListener("click", () => {
+        sessionStorage.removeItem("memberId");
+        window.location.href = "memberLogin.html";
+      });
+    });
+  </script>
+</head>
+<body>
+  <h1>Welcome Member</h1>
+
+  <h3>Your Bill Receipts</h3>
+  <table border="1">
+    <thead>
+      <tr><th>Member ID</th><th>Amount</th><th>Date</th></tr>
+    </thead>
+    <tbody id="receiptList"></tbody>
+  </table>
+
+  <h3>Your Notifications</h3>
+  <ul id="notificationList"></ul>
+
+  <button id="logoutBtn" style="margin-top:20px;">Logout</button>
+</body>
+</html>

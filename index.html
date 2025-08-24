@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gym Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 80px;
+      background: #f4f4f4;
+    }
+    h1 {
+      color: #333;
+    }
+    .container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 40px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      width: 220px;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+      color: #444;
+    }
+    .card a {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .card a:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gym Management System</h1>
+  <p>Select your portal</p>
+
+  <div class="container">
+    <div class="card">
+      <h2>Admin</h2>
+      <a href="admin\dashboard.html">AdminLogin</a>
+    </div>
+    <div class="card">
+      <h2>Member</h2>
+      <a href="member\memberDashboard.html">MemberLogin</a>
+    </div>
+    <div class="card">
+      <h2>User</h2>
+      <a href="user\userDashboard.html">UserLogin</a>
+    </div>
+  </div>
+</body>
+</html>

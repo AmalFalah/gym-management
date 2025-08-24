@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Monthly Reports</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
+  <script src="../script/firebase-config.js"></script>
+  <script src="js/reports.js" defer></script>
+</head>
+<body>
+  <h2>Monthly Reports</h2>
+  <button onclick="exportReport()">Export CSV</button>
+  <pre id="reportOutput"></pre>
+</body>
+</html>

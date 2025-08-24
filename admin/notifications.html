@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Send Notifications</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <h2>Send Notification</h2>
+
+  <form id="notifyForm">
+    <label for="memberId">Member ID:</label>
+    <input type="text" id="memberId" placeholder="Enter Member ID" required><br><br>
+
+    <input type="text" id="title" placeholder="Title" required><br>
+    <textarea id="message" placeholder="Message" required></textarea><br>
+    <button type="submit">Send Notification</button>
+  </form>
+
+  <h3>Sent Notifications</h3>
+  <ul id="notificationList"></ul>
+
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed",
+      measurementId: "G-S4VR896GFN"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const notifyForm = document.getElementById("notifyForm");
+    const notificationList = document.getElementById("notificationList");
+
+    // Send notification
+    notifyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const memberId = document.getElementById("memberId").value.trim();
+      const title = document.getElementById("title").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      if (!memberId || !title || !message) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      try {
+        await db.collection("notifications").add({
+          memberId: memberId,
+          title: title,
+          message: message,
+          timestamp: serverTimestamp(),
+          status: "unread"
+        });
+
+        alert(`Notification sent to Member ID: ${memberId}`);
+        notifyForm.reset();
+        loadNotifications();
+      } catch (error) {
+        console.error(error);
+        alert("Error sending notification!");
+      }
+    });
+
+    // Load sent notifications
+    async function loadNotifications() {
+      const snapshot = await db.collection("notifications")
+        .orderBy("timestamp", "desc")
+        .get();
+
+      notificationList.innerHTML = "";
+      snapshot.forEach(doc => {
+        const n = doc.data();
+        const ts = n.timestamp?.toDate?.() || "";
+        notificationList.innerHTML += `<li><strong>${n.title}</strong> (To: ${n.memberId}): ${n.message} <br><small>${ts}</small></li>`;
+      });
+    }
+
+    loadNotifications();
+  </script>
+</body>
+</html>

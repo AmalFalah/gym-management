@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bills - Admin</title>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, orderBy, getDocs, serverTimestamp } 
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const billForm = document.getElementById("billForm");
+      const billsTable = document.getElementById("billsTable");
+
+      // Submit new bill
+      billForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const memberId = document.getElementById("memberId").value;
+        const amount = parseFloat(document.getElementById("amount").value);
+
+        try {
+          await addDoc(collection(db, "receipts"), {
+            memberId,
+            amount,
+            date: serverTimestamp(),
+            status: "unpaid"
+          });
+          alert("Bill generated successfully!");
+          billForm.reset();
+          loadBills(); // Refresh table
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      });
+
+      // Load all bills
+      async function loadBills() {
+        const q = query(collection(db, "receipts"), orderBy("date", "desc"));
+        const snapshot = await getDocs(q);
+        billsTable.innerHTML = "";
+        snapshot.forEach(doc => {
+          const bill = doc.data();
+          const date = bill.date?.toDate?.().toLocaleString() || "";
+          billsTable.innerHTML += `<tr>
+            <td>${bill.memberId}</td>
+            <td>₹${bill.amount}</td>
+            <td>${date}</td>
+          </tr>`;
+        });
+      }
+
+      // Initial load
+      loadBills();
+    });
+  </script>
+</head>
+<body>
+  <h2>Create Bill</h2>
+  <form id="billForm">
+    <input type="text" id="memberId" placeholder="Member ID" required>
+    <input type="number" id="amount" placeholder="Amount" required>
+    <button type="submit">Generate Bill</button>
+  </form>
+
+  <h3>Bill List</h3>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Member ID</th>
+        <th>Amount</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody id="billsTable"></tbody>
+  </table>
+</body>
+</html>

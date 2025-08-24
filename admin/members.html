@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Manage Members</title>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } 
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCW3brbjkETtTrjZOap6aijibllzCbWriw",
+      authDomain: "gym-management-system-f3414.firebaseapp.com",
+      projectId: "gym-management-system-f3414",
+      storageBucket: "gym-management-system-f3414.appspot.com",
+      messagingSenderId: "231218270616",
+      appId: "1:231218270616:web:faa72558bc3e0e79ed9bed"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const membersTable = document.getElementById("membersTable");
+      const addMemberForm = document.getElementById("addMemberForm");
+
+      // Load members
+      async function loadMembers() {
+        const snapshot = await getDocs(collection(db, "members"));
+        membersTable.innerHTML = "";
+        snapshot.forEach(docSnap => {
+          const member = docSnap.data();
+          membersTable.innerHTML += `
+            <tr>
+              <td>${member.memberId}</td>
+              <td>${member.email}</td>
+              <td>${member.date}</td>
+              <td>
+                <button onclick="deleteMember('${docSnap.id}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // Add new member
+      addMemberForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const memberId = document.getElementById("memberId").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const date = new Date().toLocaleDateString();
+
+        if (!memberId || !email || !password) {
+          alert("Fill all fields");
+          return;
+        }
+
+        await addDoc(collection(db, "members"), { memberId, email, password, date });
+        addMemberForm.reset();
+        loadMembers();
+      });
+
+      // Delete member
+      window.deleteMember = async (id) => {
+        await deleteDoc(doc(db, "members", id));
+        loadMembers();
+      };
+
+      loadMembers();
+    });
+  </script>
+</head>
+<body>
+  <h2>Members Management</h2>
+  <form id="addMemberForm">
+    <input type="text" id="memberId" placeholder="Member ID" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button type="submit">Add Member</button>
+  </form>
+
+  <h3>Members List</h3>
+  <table border="1">
+    <thead><tr><th>Member ID</th><th>Email</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody id="membersTable"></tbody>
+  </table>
+</body>
+</html>
